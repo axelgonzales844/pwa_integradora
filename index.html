@@ -1,0 +1,966 @@
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="es-MX">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#061326">
+
+    <meta name="description"
+          content="Conoce la historia y consulta el ranking del videojuego El Desafío del Cerro de Punhuato.">
+
+    <title>El Desafío del Cerro de Punhuato</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <link rel="manifest" href="manifest.json">
+
+    <link rel="apple-touch-icon"
+          href="images/toreros_192x192.png">
+
+    <link rel="icon"
+          type="image/png"
+          href="images/toreros_192x192.png">
+
+    <style>[hidden] { display: none !important; }</style>
+</head>
+
+<body>
+    <div id="app-shell">
+
+    <!-- ======================================
+         BARRA DE NAVEGACIÓN
+    ======================================= -->
+
+    <header class="site-header">
+
+        <div class="navbar">
+
+            <a href="#inicio" class="brand">
+
+                <img
+                    src="./images/toreros_192x192.png"
+                    alt="Logo del videojuego"
+                    class="nav-logo">
+
+                <div class="brand-text">
+
+                    <span>EL DESAFÍO DEL</span>
+
+                    <strong>CERRO DE PUNHUATO</strong>
+
+                </div>
+
+            </a>
+
+            <nav class="nav-links"
+                 aria-label="Navegación principal">
+
+                <a href="#inicio">Inicio</a>
+
+                <a href="#ranking">Ranking</a>
+
+                <a href="#historia">Historia</a>
+                <a href="#login" id="nav-login">Iniciar sesión</a>
+                <a href="#perfil" id="nav-profile" hidden>Mi perfil</a>
+
+            </nav>
+
+            <button
+                id="btn-install"
+                class="btn-install"
+                type="button"
+                style="display: none;">
+
+                <span aria-hidden="true">↓</span>
+
+                Instalar App
+
+            </button>
+
+        </div>
+
+    </header>
+    <aside id="offline-banner" role="status" hidden>Sin conexión. Puedes consultar el contenido disponible. Para iniciar sesión o registrarte necesitas internet.</aside>
+    <main id="app-content" tabindex="-1">
+
+
+    <!-- ======================================
+         PRESENTACIÓN PRINCIPAL
+    ======================================= -->
+
+    <section id="inicio" class="hero" data-view>
+
+        <div class="hero-content">
+
+            <img
+                src="./images/toreros_512x512.png"
+                alt="Logo El Desafío del Cerro de Punhuato"
+                class="game-logo">
+
+            <span class="eyebrow">
+
+                VALOR · DESTREZA · SUPERACIÓN
+
+            </span>
+
+            <h1>
+
+                El Desafío del
+                <span>Cerro de Punhuato</span>
+
+            </h1>
+
+            <p class="subtitle">
+
+                El valor de un torero de pueblo.
+
+            </p>
+
+            <p class="hero-description">
+
+                Conoce la aventura, descubre la historia
+                y consulta los mejores resultados de los
+                jugadores que se enfrentan al desafío
+                del Punhuato.
+
+            </p>
+
+            <div class="hero-actions">
+
+                <a href="#ranking" class="btn btn-primary">
+
+                    Ver ranking
+
+                </a>
+
+                <a href="#historia" class="btn btn-outline">
+
+                    Conocer la historia
+
+                </a>
+
+            </div>
+
+            <span class="project-label">
+
+                Proyecto Integradora
+
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <div class="container">
+
+        <!-- ======================================
+             RANKING
+        ======================================= -->
+
+        <section id="ranking" class="ranking-section" data-view hidden>
+
+            <div class="section-heading">
+
+                <span class="eyebrow">
+
+                    TABLA DE CLASIFICACIÓN
+
+                </span>
+
+                <h2>🏆 Ranking de jugadores</h2>
+
+                <p>
+
+                    Consulta los mejores resultados
+                    registrados en el videojuego.
+
+                </p>
+
+            </div>
+
+
+            <!-- FILTROS -->
+
+            <div class="card filters-card">
+
+                <div class="filters-header">
+
+                    <h3>Filtros de clasificación</h3>
+
+                    <button
+                        id="reset-filters"
+                        class="btn-reset"
+                        type="button">
+
+                        Restablecer filtros
+
+                    </button>
+
+                </div>
+
+                <div class="filters-grid">
+
+                    <!-- TIPO DE RANKING -->
+
+                    <div class="filter-group">
+
+                        <label for="filter-ranking">
+
+                            Clasificación
+
+                        </label>
+
+                        <select id="filter-ranking">
+
+                            <option value="score">
+
+                                Mejor puntuación
+
+                            </option>
+
+                            <option value="time">
+
+                                Mejor tiempo (juego completado)
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- NIVEL -->
+
+                    <div class="filter-group" id="ranking-level-group">
+
+                        <label for="filter-level">
+
+                            Nivel
+
+                        </label>
+
+                        <select id="filter-level">
+
+                            <option value="all">
+
+                                Todos los niveles
+
+                            </option>
+
+                            <option value="1">
+
+                                Nivel 1
+
+                            </option>
+
+                            <option value="2">
+
+                                Nivel 2
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- TIPO DE JUGADOR -->
+
+                    <div class="filter-group">
+
+                        <label for="filter-player">
+
+                            Tipo de jugador
+
+                        </label>
+
+                        <select id="filter-player">
+
+                            <option value="all">
+
+                                Todos los jugadores
+
+                            </option>
+
+                            <option value="registered">
+
+                                Registrados
+
+                            </option>
+
+                            <option value="guest">
+
+                                Invitados
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- PERIODO -->
+
+                    <div class="filter-group">
+
+                        <label for="filter-period">
+
+                            Periodo
+
+                        </label>
+
+                        <select id="filter-period">
+
+                            <option value="all">
+
+                                Histórico
+
+                            </option>
+
+                            <option value="today">
+
+                                Hoy
+
+                            </option>
+
+                            <option value="week">
+
+                                Esta semana
+
+                            </option>
+
+                            <option value="month">
+
+                                Este mes
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- BUSCADOR -->
+
+                    <div class="filter-group search-group">
+
+                        <label for="search-player">
+
+                            Buscar jugador
+
+                        </label>
+
+                        <input
+                            type="search"
+                            id="search-player"
+                            placeholder="Escribe el nombre del jugador..."
+                            autocomplete="off">
+
+                    </div>
+
+                </div>
+
+                <p id="ranking-filter-note" role="status">La puntuación incluye partidas ganadas y perdidas. Puedes filtrar por nivel.</p>
+
+            </div>
+
+
+            <!-- ======================================
+                 PODIO
+            ======================================= -->
+
+            <div class="podium-section">
+
+                <h3>Mejores jugadores</h3>
+
+                <div id="podium" class="podium">
+
+                    <!-- SEGUNDO LUGAR -->
+
+                    <article class="podium-card second-place">
+
+                        <span class="podium-medal">🥈</span>
+
+                        <span class="podium-position">
+
+                            SEGUNDO LUGAR
+
+                        </span>
+
+                        <h4 id="second-player">---</h4>
+
+                        <strong id="second-value">---</strong>
+
+                        <span id="second-level">
+
+                            Sin resultados
+
+                        </span>
+
+                    </article>
+
+
+                    <!-- PRIMER LUGAR -->
+
+                    <article class="podium-card first-place">
+
+                        <span class="podium-medal">🥇</span>
+
+                        <span class="podium-position">
+
+                            PRIMER LUGAR
+
+                        </span>
+
+                        <h4 id="first-player">---</h4>
+
+                        <strong id="first-value">---</strong>
+
+                        <span id="first-level">
+
+                            Sin resultados
+
+                        </span>
+
+                    </article>
+
+
+                    <!-- TERCER LUGAR -->
+
+                    <article class="podium-card third-place">
+
+                        <span class="podium-medal">🥉</span>
+
+                        <span class="podium-position">
+
+                            TERCER LUGAR
+
+                        </span>
+
+                        <h4 id="third-player">---</h4>
+
+                        <strong id="third-value">---</strong>
+
+                        <span id="third-level">
+
+                            Sin resultados
+
+                        </span>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+
+            <!-- ======================================
+                 TABLA DE RESULTADOS
+            ======================================= -->
+
+            <div class="card scores-section">
+
+                <div class="ranking-header">
+
+                    <div>
+
+                        <h3>Tabla de posiciones</h3>
+
+                        <p id="ranking-description">
+
+                            Clasificación por mejor puntuación
+
+                        </p>
+
+                    </div>
+
+                    <div id="connection-status"
+                         class="connection-status"
+                         role="status">
+
+                        Conectando...
+
+                    </div>
+
+                </div>
+
+
+                <!-- ESTADO DE CARGA -->
+
+                <div id="loading-scores"
+                     class="loading-state"
+                     role="status">
+
+                    <div class="spinner"></div>
+
+                    <p>Cargando resultados...</p>
+
+                </div>
+
+
+                <!-- TABLA -->
+
+                <div class="table-responsive">
+
+                    <table class="ranking-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th scope="col">Posición</th>
+
+                                <th scope="col">Jugador</th>
+
+                                <th scope="col">Puntuación</th>
+
+                                <th scope="col">Tiempo</th>
+
+                                <th scope="col">Nivel</th>
+
+                                <th scope="col">Tipo</th>
+
+                                <th scope="col">Fecha</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="ranking-body">
+
+                            <!-- Resultados desde Firebase -->
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- SIN RESULTADOS -->
+
+                <div id="empty-scores"
+                     class="empty-state"
+                     hidden>
+
+                    <span aria-hidden="true">🏆</span>
+
+                    <h3>No hay resultados</h3>
+
+                    <p>
+
+                        No se encontraron partidas que
+                        coincidan con los filtros seleccionados.
+
+                    </p>
+
+                </div>
+
+
+                <!-- PAGINACIÓN -->
+
+                <div class="ranking-footer">
+
+                    <p id="results-count"
+                       aria-live="polite">
+
+                        0 resultados
+
+                    </p>
+
+                    <div class="pagination">
+
+                        <button
+                            id="prev-page"
+                            type="button"
+                            disabled>
+
+                            Anterior
+
+                        </button>
+
+                        <span id="page-info">
+
+                            Página 1 de 1
+
+                        </span>
+
+                        <button
+                            id="next-page"
+                            type="button"
+                            disabled>
+
+                            Siguiente
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ======================================
+             HISTORIA DEL VIDEOJUEGO
+        ======================================= -->
+
+        <section id="historia" class="story-section" data-view hidden>
+
+            <div class="section-heading">
+
+                <span class="eyebrow">
+
+                    CONOCE NUESTRA AVENTURA
+
+                </span>
+
+                <h2>📜 Historia del videojuego</h2>
+
+                <p>
+
+                    Una historia de valor, tradición
+                    y superación.
+
+                </p>
+
+            </div>
+
+            <div class="story-grid">
+
+                <!-- EL ESCENARIO -->
+
+                <article class="card story-card">
+
+                    <span class="story-number">01</span>
+
+                    <span class="story-icon">🏡</span>
+
+                    <h3>El comienzo</h3>
+
+                    <p>
+
+                        Todo arranca en el municipio de
+                        Lagunillas y sus alrededores,
+                        un entorno tranquilo donde la pasión
+                        por el campo bravo se vive con gran
+                        intensidad.
+
+                    </p>
+
+                    <p>
+
+                        Aquí conocemos a nuestro protagonista
+                        (Edgay / Mateo), un joven novillero
+                        y apasionado aficionado que se gana
+                        la vida en los ranchos locales.
+
+                    </p>
+
+                    <p>
+
+                        Con más agallas que recursos, su sueño
+                        es dominar el arte del toreo clásico:
+                        la elegancia, la quietud y el valor
+                        puro frente a la bestia.
+
+                    </p>
+
+                </article>
+
+
+                <!-- EL CONFLICTO -->
+
+                <article class="card story-card">
+
+                    <span class="story-number">02</span>
+
+                    <span class="story-icon">⚔️</span>
+
+                    <h3>El conflicto</h3>
+
+                    <p>
+
+                        Los capataces y toreros veteranos
+                        de las grandes ganaderías lo minimizan,
+                        viéndolo como un simple novato sin
+                        apellido importante al que le queda
+                        grande el traje de luces.
+
+                    </p>
+
+                    <p>
+
+                        Le niegan la oportunidad en la gran
+                        plaza principal argumentando que
+                        le falta temple.
+
+                    </p>
+
+                </article>
+
+
+                <!-- EL DESAFÍO -->
+
+                <article class="card story-card">
+
+                    <span class="story-number">03</span>
+
+                    <span class="story-icon">⛰️</span>
+
+                    <h3>El desafío del Punhuato</h3>
+
+                    <p>
+
+                        Harto de ser ignorado y para demostrar
+                        de lo que está hecho, toma una decisión
+                        arriesgada: subir al mismísimo
+                        <strong>Cerro del Punhuato</strong>.
+
+                    </p>
+
+                    <p>
+
+                        Famoso por albergar a los toros más
+                        cerriles, salvajes y temperamentales
+                        que bajan directo de los montes.
+                        Nadie en su sano juicio se atreve
+                        a torear ahí arriba.
+
+                    </p>
+
+                </article>
+
+
+                <!-- EL OBJETIVO -->
+
+                <article class="card story-card">
+
+                    <span class="story-number">04</span>
+
+                    <span class="story-icon">🎯</span>
+
+                    <h3>El objetivo</h3>
+
+                    <p>
+
+                        Esquivar y torear a los toros bravos
+                        que bajan embravecidos por las faldas
+                        rocosas del cerro.
+
+                    </p>
+
+                    <p>
+
+                        Desde caminos de terracería y nopales
+                        hasta la cima, el objetivo es
+                        perfeccionar los quites, ganarse
+                        los aplausos de los paisanos que
+                        observan desde abajo y demostrar
+                        que un torero de pueblo puede
+                        con lo que le echen.
+
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <section id="login" class="auth-view" data-view hidden>
+            <div class="card auth-card">
+                <img class="auth-logo" src="images/toreros_192x192.png" alt="Logo del videojuego">
+                <h2>Iniciar sesión</h2>
+                <p>Accede a tu cuenta de jugador.</p>
+                <form id="login-form" class="auth-form">
+                    <div class="filter-group"><label for="login-email">Correo electrónico</label><input id="login-email" type="email" autocomplete="email" required></div>
+                    <div class="filter-group"><label for="login-password">Contraseña</label><input id="login-password" type="password" autocomplete="current-password" required></div>
+                    <button class="btn btn-primary" type="submit" disabled>Iniciar sesión</button>
+                </form>
+                <p id="login-message" role="status" aria-live="polite"></p>
+                <button id="btn-guest" class="btn btn-outline" type="button" disabled>Entrar como invitado</button>
+                <p>¿No tienes cuenta? <a href="#registro">Crear cuenta</a></p>
+            </div>
+        </section>
+        <section id="registro" class="auth-view" data-view hidden>
+            <div class="card auth-card">
+                <h2>Crear cuenta</h2>
+                <form id="register-form" class="auth-form">
+                    <div class="filter-group"><label for="register-name">Nombre del jugador</label><input id="register-name" type="text" autocomplete="nickname" maxlength="40" required></div>
+                    <div class="filter-group"><label for="register-email">Correo electrónico</label><input id="register-email" type="email" autocomplete="email" required></div>
+                    <div class="filter-group"><label for="register-password">Contraseña</label><input id="register-password" type="password" autocomplete="new-password" minlength="6" required></div>
+                    <div class="filter-group"><label for="register-confirm">Confirmar contraseña</label><input id="register-confirm" type="password" autocomplete="new-password" minlength="6" required></div>
+                    <button class="btn btn-primary" type="submit" disabled>Crear cuenta</button>
+                </form>
+                <p id="register-message" role="status" aria-live="polite"></p>
+                <p>¿Ya tienes cuenta? <a href="#login">Iniciar sesión</a></p>
+            </div>
+        </section>
+        <section id="recuperar" class="auth-view" data-view hidden>
+            <div class="card auth-card">
+                <h2>Recuperar contraseña</h2>
+                <form id="reset-form" class="auth-form">
+                    <div class="filter-group"><label for="reset-email">Correo electrónico</label><input id="reset-email" type="email" autocomplete="email" required></div>
+                    <button class="btn btn-primary" type="submit" disabled>Enviar enlace</button>
+                </form>
+                <p id="reset-message" role="status" aria-live="polite"></p>
+                <a href="#login">Volver al inicio de sesión</a>
+            </div>
+        </section>
+        <section id="perfil" class="auth-view" data-view hidden>
+            <div class="card auth-card">
+                <h2>Mi perfil</h2>
+                <div id="profile-details" hidden>
+                    <p>Jugador: <strong id="profile-name"></strong></p>
+                    <p>Correo: <span id="profile-email"></span></p>
+                    <button id="btn-logout" class="btn btn-outline" type="button" disabled>Cerrar sesión</button>
+                </div>
+                <p id="profile-message" role="status">Inicia sesión para consultar tu perfil.</p>
+                <a href="#login" id="profile-login">Iniciar sesión</a>
+            </div>
+        </section>
+    </div>
+    </main>
+
+
+    <!-- ======================================
+         PIE DE PÁGINA
+    ======================================= -->
+
+    <footer class="site-footer">
+
+        <div class="footer-content">
+
+            <img
+                src="./images/toreros_192x192.png"
+                alt="Logo del videojuego"
+                class="footer-logo">
+
+            <h3>El Desafío del Cerro de Punhuato</h3>
+
+            <p>El valor de un torero de pueblo.</p>
+
+            <nav class="footer-links"
+                 aria-label="Navegación del pie de página">
+
+                <a href="#inicio">Inicio</a>
+
+                <a href="#ranking">Ranking</a>
+
+                <a href="#historia">Historia</a>
+
+            </nav>
+
+            <div class="footer-divider"></div>
+
+            <p class="copyright">
+
+                &copy; 2026 El Desafío del Cerro de Punhuato.
+                Todos los derechos reservados.
+
+            </p>
+
+            <span class="project-label">
+
+                Proyecto Integradora
+
+            </span>
+
+        </div>
+
+    </footer>
+    </div><!-- Fin del App Shell -->
+
+
+    <script>
+        // Navegación del App Shell: solo cambia el contenido central.
+        function showView() {
+            const views = [...document.querySelectorAll('[data-view]')];
+            const requested = location.hash.slice(1);
+            const active = views.find(view => view.id === requested) || views[0];
+            views.forEach(view => { view.hidden = view !== active; });
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                if (link.hash === '#' + active.id) link.setAttribute('aria-current', 'page');
+                else link.removeAttribute('aria-current');
+            });
+            window.scrollTo(0, 0);
+        }
+        function updateOfflineBanner() {
+            document.getElementById('offline-banner').hidden = navigator.onLine;
+        }
+        window.addEventListener('hashchange', showView);
+        window.addEventListener('online', updateOfflineBanner);
+        window.addEventListener('offline', updateOfflineBanner);
+        showView();
+        updateOfflineBanner();
+        // Los formularios se habilitarán desde auth.js en el siguiente paso.
+        document.querySelectorAll('.auth-form').forEach(form => {
+            form.addEventListener('submit', event => event.preventDefault());
+        });
+    </script>
+
+    <!-- JAVASCRIPT -->
+
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="js/auth.js"></script>
+
+
+    <!-- SERVICE WORKER -->
+
+    <script>
+
+        if ('serviceWorker' in navigator) {
+
+            window.addEventListener('load', () => {
+
+                navigator.serviceWorker
+                    .register('./sw.js')
+                    .then(reg => {
+
+                        console.log(
+                            'Service Worker registrado:',
+                            reg.scope
+                        );
+
+                    })
+                    .catch(err => {
+
+                        console.error(
+                            'Error al registrar Service Worker:',
+                            err
+                        );
+
+                    });
+
+            });
+
+        }
+
+    </script>
+
+</body>
+
+</html>
+
+
+

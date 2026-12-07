@@ -1,0 +1,59 @@
+
+{
+  "id": "./index.html",
+  "name": "El Desafío del Cerro de Punhuato",
+  "short_name": "Punhuato",
+  "description": "Conoce la historia del videojuego El Desafío del Cerro de Punhuato y consulta el ranking de jugadores, sus puntuaciones y mejores tiempos.",
+  "lang": "es-MX",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#061326",
+  "theme_color": "#061326",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./images/toreros_192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./images/toreros_512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ranking de jugadores",
+      "short_name": "Ranking",
+      "description": "Consulta las mejores puntuaciones y tiempos.",
+      "url": "./index.html#ranking",
+      "icons": [
+        {
+          "src": "./images/toreros_192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Historia del videojuego",
+      "short_name": "Historia",
+      "description": "Conoce la historia del Cerro de Punhuato.",
+      "url": "./index.html#historia",
+      "icons": [
+        {
+          "src": "./images/toreros_192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
