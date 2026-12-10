@@ -1,13 +1,4 @@
 
-
-
-
-
-
-
-
-
-
 <!DOCTYPE html>
 <html lang="es-MX">
 
@@ -810,7 +801,11 @@
                     <div class="filter-group"><label for="register-email">Correo electrónico</label><input id="register-email" type="email" autocomplete="email" required></div>
                     <div class="filter-group"><label for="register-password">Contraseña</label><input id="register-password" type="password" autocomplete="new-password" minlength="6" required></div>
                     <div class="filter-group"><label for="register-confirm">Confirmar contraseña</label><input id="register-confirm" type="password" autocomplete="new-password" minlength="6" required></div>
+
                    <button class="btn btn-primary" type="submit">Crear cuenta</button>
+
+                    <button class="btn btn-primary" type="submit" disabled>Crear cuenta</button>
+
                 </form>
                 <p id="register-message" role="status" aria-live="polite"></p>
                 <p>¿Ya tienes cuenta? <a href="#login">Iniciar sesión</a></p>
@@ -913,7 +908,12 @@
         window.addEventListener('offline', updateOfflineBanner);
         showView();
         updateOfflineBanner();
-        
+
+        // Los formularios se habilitarán desde auth.js en el siguiente paso.
+        document.querySelectorAll('.auth-form').forEach(form => {
+            form.addEventListener('submit', event => event.preventDefault());
+        });
+
     </script>
 
     <!-- JAVASCRIPT -->

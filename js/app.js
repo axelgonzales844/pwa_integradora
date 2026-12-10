@@ -1,9 +1,6 @@
 
 // ==========================================
-// 01. IMPORTACIONES DE FIREBASE
-// ==========================================
-// ==========================================
-// 02. IMPORTACIONES DE INDEXEDDB
+// 01. IMPORTACIONES DE INDEXEDDB
 // ==========================================
 
 import {
@@ -15,13 +12,15 @@ import {
 
 
 // ==========================================
-// 03. VARIABLES GENERALES
+// 02. VARIABLES GENERALES
 // ==========================================
 
 let allScores = [];
 let currentPage = 1;
 let dataLoaded = false;
+
 const RANKING_CACHE = "punhuato-ranking-v1";
+
 let savedAt = null;
 
 const resultsPerPage = 10;
@@ -30,7 +29,7 @@ const $ = id => document.getElementById(id);
 
 
 // ==========================================
-// 04. ELEMENTOS DEL RANKING
+// 03. ELEMENTOS DEL RANKING
 // ==========================================
 
 const rankingFilter = $('filter-ranking');
@@ -56,7 +55,7 @@ const nextPage = $('next-page');
 
 
 // ==========================================
-// 05. VALIDACIÓN DE DATOS
+// 04. VALIDACIÓN DE DATOS
 // ==========================================
 
 function validNumber(value) {
@@ -84,7 +83,7 @@ function validNumber(value) {
 
 
 // ==========================================
-// 06. FORMATO DE TIEMPO
+// 05. FORMATO DE TIEMPO
 // ==========================================
 
 function formatTime(time) {
@@ -104,7 +103,7 @@ function formatTime(time) {
 
 
 // ==========================================
-// 07. FORMATO DE FECHA
+// 06. FORMATO DE FECHA
 // ==========================================
 
 function getDate(value) {
@@ -150,7 +149,7 @@ function formatDate(date) {
 
 
 // ==========================================
-// 08. NORMALIZAR NOMBRES PARA BÚSQUEDA
+// 07. NORMALIZAR NOMBRES PARA BÚSQUEDA
 // ==========================================
 
 function normalizeText(text) {
@@ -164,7 +163,7 @@ function normalizeText(text) {
 
 
 // ==========================================
-// 09. ESTADO DE CONEXIÓN
+// 08. ESTADO DE CONEXIÓN
 // ==========================================
 
 function updateConnectionStatus(message, state = '') {
@@ -177,9 +176,8 @@ function updateConnectionStatus(message, state = '') {
 
 
 // ==========================================
-// 10. CARGAR DATOS DESDE FIREBASE
+// 09. RECUPERAR RANKING LOCAL
 // ==========================================
-
 
 async function restoreRanking() {
 
@@ -187,10 +185,13 @@ async function restoreRanking() {
 
         // Primero intentamos recuperar desde IndexedDB.
         let scores = await obtenerRanking();
-        savedAt = await obtenerConfiguracion('ranking-actualizado');
-        
-        // Si todavía no hay datos, buscamos la copia anterior
-        // de localStorage para conservar los datos existentes.
+
+        savedAt = await obtenerConfiguracion(
+            'ranking-actualizado'
+        );
+
+        // Si todavía no hay datos, buscamos
+        // la copia anterior de localStorage.
         if (!scores.length) {
 
             const saved = JSON.parse(
@@ -200,28 +201,43 @@ async function restoreRanking() {
             if (saved && Array.isArray(saved.scores)) {
 
                 scores = saved.scores;
+
                 savedAt = saved.savedAt;
 
                 // Migrar los datos anteriores a IndexedDB.
                 await guardarRanking(scores);
 
+                if (savedAt) {
+
+                    await guardarConfiguracion(
+                        'ranking-actualizado',
+                        savedAt
+                    );
+
+                }
+
             }
 
         }
 
-        if (!scores.length) return false;
+        if (!scores.length) {
+            return false;
+        }
 
         allScores = scores.map(item => ({
             ...item,
+
             createdAt: item.createdAt instanceof Date
                 ? item.createdAt
                 : getDate(item.createdAt)
         }));
 
         dataLoaded = true;
+
         loadingScores.hidden = true;
 
         showCachedStatus();
+
         renderRanking();
 
         return true;
@@ -240,95 +256,267 @@ async function restoreRanking() {
 }
 
 
+// ==========================================
+// 10. MOSTRAR ESTADO DE DATOS GUARDADOS
+// ==========================================
+
 function showCachedStatus() {
-    updateConnectionStatus('Datos guardados' + (savedAt ?
-        ' · ' + new Date(savedAt).toLocaleString('es-MX') : ''), 'offline');
+
+    updateConnectionStatus(
+        'Datos guardados' +
+        (
+            savedAt
+                ? ' · ' + new Date(savedAt).toLocaleString('es-MX')
+                : ''
+        ),
+        'offline'
+    );
+
 }
 
-async function loadScores() {
-    await restoreRanking();
-    if (!dataLoaded) updateConnectionStatus('Conectando...');
-    try {
-        const [{ db }, { collection, onSnapshot }] = await Promise.all([
-            import('./firebase.js'),
-            import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js')
-        ]);
-        onSnapshot(collection(db, 'score'), { includeMetadataChanges: true }, async snapshot => {
-        // Una respuesta local vacía no sustituye la última copia del servidor.
-            if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) {
-                if (dataLoaded) showCachedStatus();
-                else if (!navigator.onLine) showUnavailable();
-                return;
-            }
-            allScores = snapshot.docs.map(document => {
-                const data = document.data();
-                return {
-                    id: document.id,
-                    player: typeof data.player === 'string' && data.player.trim() ? data.player.trim() : 'Anónimo',
-                    score: validNumber(data.score),
-                    time: validNumber(data.time),
-                    level: validNumber(data.level),
-                    guest: data.guest,
-                    completed: data.completed === true,
-                    createdAt: getDate(data.createdAt)
-                };
-            });
-            savedAt = new Date().toISOString();
-            try {
-    // Guardar el ranking actualizado en IndexedDB.
-    await guardarRanking(allScores);
-
-    // Guardar la fecha de la última actualización.
-    await guardarConfiguracion('ranking-actualizado', savedAt);
-
-} catch (error) {
-    console.warn('No se pudo guardar el ranking en IndexedDB:', error);
-}
-            try {
-                localStorage.setItem(RANKING_CACHE, JSON.stringify({ savedAt, scores: allScores }));
-                updateConnectionStatus('Actualizado en vivo', 'online');
-            } catch (error) {
-                console.warn('No se pudo guardar el ranking:', error);
-                updateConnectionStatus('En vivo · no se pudo guardar copia local', 'online');
-            }
-            dataLoaded = true;
-            loadingScores.hidden = true;
-            renderRanking();
-        }, error => {
-            console.error('Error al consultar Firebase:', error);
-            if (error.code === 'permission-denied') {
-                try { localStorage.removeItem(RANKING_CACHE); } catch (_) {}
-                allScores = [];
-                dataLoaded = true;
-                renderRanking();
-                loadingScores.hidden = false;
-                loadingScores.textContent = 'No tienes permiso para consultar el ranking.';
-                updateConnectionStatus('Acceso denegado', 'error');
-            } else if (dataLoaded) showCachedStatus();
-            else showUnavailable();
-        });
-    } catch (error) {
-        console.warn('Firebase no disponible:', error);
-        if (dataLoaded) showCachedStatus();
-        else showUnavailable();
-        // Si los módulos no cargaron, volver a intentar al recuperar internet.
-        window.addEventListener('online', () => location.reload(), { once: true });
-    }
-}
-
-function showUnavailable() {
-    loadingScores.hidden = false;
-    loadingScores.textContent = 'No hay ranking guardado. Conéctate a internet para descargarlo.';
-    updateConnectionStatus('Sin datos guardados', 'offline');
-}
-
-window.addEventListener('offline', () => {
-    if (dataLoaded) showCachedStatus();
-    else showUnavailable();
-});
 
 // ==========================================
-// 11. FILTRAR POR PERIODO
+// 11. CARGAR DATOS DESDE FIREBASE
+// ==========================================
+
+async function loadScores() {
+
+    // Recuperar primero los datos locales.
+    await restoreRanking();
+
+    if (!dataLoaded) {
+        updateConnectionStatus('Conectando...');
+    }
+
+    try {
+
+        const [{ db }, { collection, onSnapshot }] =
+            await Promise.all([
+                import('./firebase.js'),
+                import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js')
+            ]);
+
+        onSnapshot(
+            collection(db, 'score'),
+            { includeMetadataChanges: true },
+
+            async snapshot => {
+
+                // Evitar sustituir los datos guardados
+                // con una respuesta local de caché.
+                if (
+                    snapshot.metadata.fromCache ||
+                    snapshot.metadata.hasPendingWrites
+                ) {
+
+                    if (dataLoaded) {
+
+                        showCachedStatus();
+
+                    } else if (!navigator.onLine) {
+
+                        showUnavailable();
+
+                    }
+
+                    return;
+                }
+
+                // Recuperar los documentos de Firebase.
+                allScores = snapshot.docs.map(document => {
+
+                    const data = document.data();
+
+                    return {
+                        id: document.id,
+
+                        player:
+                            typeof data.player === 'string' &&
+                            data.player.trim()
+                                ? data.player.trim()
+                                : 'Anónimo',
+
+                        score: validNumber(data.score),
+
+                        time: validNumber(data.time),
+
+                        level: validNumber(data.level),
+
+                        guest: data.guest,
+
+                        completed: data.completed === true,
+
+                        createdAt: getDate(data.createdAt)
+                    };
+
+                });
+
+                savedAt = new Date().toISOString();
+
+                // Guardar ranking actualizado en IndexedDB.
+                try {
+
+                    await guardarRanking(allScores);
+
+                    await guardarConfiguracion(
+                        'ranking-actualizado',
+                        savedAt
+                    );
+
+                } catch (error) {
+
+                    console.warn(
+                        'No se pudo guardar el ranking en IndexedDB:',
+                        error
+                    );
+
+                }
+
+                // Mantener también la copia de localStorage.
+                try {
+
+                    localStorage.setItem(
+                        RANKING_CACHE,
+                        JSON.stringify({
+                            savedAt,
+                            scores: allScores
+                        })
+                    );
+
+                    updateConnectionStatus(
+                        'Actualizado en vivo',
+                        'online'
+                    );
+
+                } catch (error) {
+
+                    console.warn(
+                        'No se pudo guardar el ranking:',
+                        error
+                    );
+
+                    updateConnectionStatus(
+                        'En vivo · no se pudo guardar copia local',
+                        'online'
+                    );
+
+                }
+
+                dataLoaded = true;
+
+                loadingScores.hidden = true;
+
+                renderRanking();
+
+            },
+
+            error => {
+
+                console.error(
+                    'Error al consultar Firebase:',
+                    error
+                );
+
+                if (error.code === 'permission-denied') {
+
+                    try {
+                        localStorage.removeItem(RANKING_CACHE);
+                    } catch (_) {}
+
+                    allScores = [];
+
+                    dataLoaded = true;
+
+                    renderRanking();
+
+                    loadingScores.hidden = false;
+
+                    loadingScores.textContent =
+                        'No tienes permiso para consultar el ranking.';
+
+                    updateConnectionStatus(
+                        'Acceso denegado',
+                        'error'
+                    );
+
+                } else if (dataLoaded) {
+
+                    showCachedStatus();
+
+                } else {
+
+                    showUnavailable();
+
+                }
+
+            }
+        );
+
+    } catch (error) {
+
+        console.warn(
+            'Firebase no disponible:',
+            error
+        );
+
+        if (dataLoaded) {
+
+            showCachedStatus();
+
+        } else {
+
+            showUnavailable();
+
+        }
+
+        // Reintentar cuando vuelva Internet.
+        window.addEventListener(
+            'online',
+            () => location.reload(),
+            { once: true }
+        );
+
+    }
+
+}
+
+
+// ==========================================
+// 12. MOSTRAR CUANDO NO HAY DATOS
+// ==========================================
+
+function showUnavailable() {
+
+    loadingScores.hidden = false;
+
+    loadingScores.textContent =
+        'No hay ranking guardado. Conéctate a internet para descargarlo.';
+
+    updateConnectionStatus(
+        'Sin datos guardados',
+        'offline'
+    );
+
+}
+
+
+window.addEventListener('offline', () => {
+
+    if (dataLoaded) {
+
+        showCachedStatus();
+
+    } else {
+
+        showUnavailable();
+
+    }
+
+});
+
+
+// ==========================================
+// 13. FILTRAR POR PERIODO
 // ==========================================
 
 function matchesPeriod(date, period) {
@@ -353,7 +541,7 @@ function matchesPeriod(date, period) {
 
             break;
 
-        case 'week':
+        case 'week': {
 
             const day = start.getDay();
 
@@ -364,6 +552,7 @@ function matchesPeriod(date, period) {
             );
 
             break;
+        }
 
         case 'month':
 
@@ -383,7 +572,7 @@ function matchesPeriod(date, period) {
 
 
 // ==========================================
-// 12. APLICAR FILTROS
+// 14. APLICAR FILTROS
 // ==========================================
 
 function getFilteredScores() {
@@ -401,8 +590,7 @@ function getFilteredScores() {
 
     let filteredScores = allScores.filter(item => {
 
-        // Validar puntuación o tiempo
-
+        // Validar puntuación o tiempo.
         if (rankingType === 'score') {
 
             if (item.score === null || item.score < 0) {
@@ -413,15 +601,19 @@ function getFilteredScores() {
 
         if (rankingType === 'time') {
 
-            if (item.completed !== true || item.level !== 2 || item.time === null || item.time <= 0) {
+            if (
+                item.completed !== true ||
+                item.level !== 2 ||
+                item.time === null ||
+                item.time <= 0
+            ) {
                 return false;
             }
 
         }
 
 
-        // Filtro por nivel
-
+        // Filtro por nivel.
         if (
             rankingType === 'score' &&
             selectedLevel !== 'all' &&
@@ -433,8 +625,7 @@ function getFilteredScores() {
         }
 
 
-        // Filtro por tipo de jugador
-
+        // Filtro por tipo de jugador.
         if (
             selectedPlayer === 'guest' &&
             item.guest !== true
@@ -454,8 +645,7 @@ function getFilteredScores() {
         }
 
 
-        // Filtro por fecha
-
+        // Filtro por fecha.
         if (
             !matchesPeriod(
                 item.createdAt,
@@ -468,8 +658,7 @@ function getFilteredScores() {
         }
 
 
-        // Buscar por nombre
-
+        // Buscar por nombre.
         if (
             search &&
             !normalizeText(item.player).includes(search)
@@ -484,8 +673,7 @@ function getFilteredScores() {
     });
 
 
-    // Ordenar los resultados
-
+    // Ordenar resultados.
     filteredScores.sort((a, b) => {
 
         const timeA = a.time > 0
@@ -517,7 +705,7 @@ function getFilteredScores() {
         }
 
         return difference ||
-            a.id.localeCompare(b.id);
+            String(a.id ?? '').localeCompare(String(b.id ?? ''));
 
     });
 
@@ -527,7 +715,7 @@ function getFilteredScores() {
 
 
 // ==========================================
-// 13. ACTUALIZAR EL PODIO
+// 15. ACTUALIZAR EL PODIO
 // ==========================================
 
 function updatePodium(scores) {
@@ -589,7 +777,7 @@ function updatePodium(scores) {
 
 
 // ==========================================
-// 14. CREAR CELDAS DE FORMA SEGURA
+// 16. CREAR CELDAS DE FORMA SEGURA
 // ==========================================
 
 function createCell(row, value, className = '') {
@@ -610,7 +798,7 @@ function createCell(row, value, className = '') {
 
 
 // ==========================================
-// 15. MOSTRAR TABLA DEL RANKING
+// 17. MOSTRAR TABLA DEL RANKING
 // ==========================================
 
 function renderRanking() {
@@ -636,31 +824,26 @@ function renderRanking() {
     );
 
 
-    // Descripción del ranking
-
+    // Descripción del ranking.
     rankingDescription.textContent =
         rankingType === 'time'
             ? 'Menor tiempo de partidas con el videojuego completado'
             : 'Clasificación por mejor puntuación';
 
 
-    // Actualizar podio
-
+    // Actualizar podio.
     updatePodium(filteredScores);
 
 
-    // Limpiar resultados anteriores
-
+    // Limpiar resultados anteriores.
     rankingBody.replaceChildren();
 
 
-    // Mostrar mensaje cuando no hay resultados
-
+    // Mostrar mensaje cuando no hay resultados.
     emptyScores.hidden = totalResults !== 0;
 
 
-    // Calcular resultados de la página actual
-
+    // Calcular resultados de la página actual.
     const startIndex =
         (currentPage - 1) * resultsPerPage;
 
@@ -673,8 +856,7 @@ function renderRanking() {
     );
 
 
-    // Crear filas
-
+    // Crear filas.
     pageScores.forEach((item, index) => {
 
         const position = startIndex + index + 1;
@@ -682,8 +864,7 @@ function renderRanking() {
         const row = document.createElement('tr');
 
 
-        // Posición del jugador
-
+        // Posición del jugador.
         let rankClass = 'rank-number';
 
         if (position === 1) {
@@ -707,8 +888,7 @@ function renderRanking() {
         );
 
 
-        // Nombre del jugador
-
+        // Nombre del jugador.
         createCell(
             row,
             item.player,
@@ -716,8 +896,7 @@ function renderRanking() {
         );
 
 
-        // Puntuación
-
+        // Puntuación.
         createCell(
             row,
             item.score === null
@@ -729,8 +908,7 @@ function renderRanking() {
         );
 
 
-        // Tiempo
-
+        // Tiempo.
         createCell(
             row,
             formatTime(item.time),
@@ -740,8 +918,7 @@ function renderRanking() {
         );
 
 
-        // Nivel
-
+        // Nivel.
         createCell(
             row,
             item.level === null
@@ -751,8 +928,7 @@ function renderRanking() {
         );
 
 
-        // Tipo de jugador
-
+        // Tipo de jugador.
         let playerType = 'Desconocido';
 
         let playerClass = 'player-badge';
@@ -778,8 +954,7 @@ function renderRanking() {
         );
 
 
-        // Fecha de la partida
-
+        // Fecha de la partida.
         createCell(
             row,
             formatDate(item.createdAt),
@@ -792,8 +967,7 @@ function renderRanking() {
     });
 
 
-    // Actualizar cantidad de resultados
-
+    // Actualizar cantidad de resultados.
     resultsCount.textContent =
         `${totalResults} ${
             totalResults === 1
@@ -802,8 +976,7 @@ function renderRanking() {
         }`;
 
 
-    // Actualizar paginación
-
+    // Actualizar paginación.
     pageInfo.textContent =
         `Página ${currentPage} de ${totalPages}`;
 
@@ -815,22 +988,40 @@ function renderRanking() {
 
 
 // ==========================================
-// 16. EVENTOS DE LOS FILTROS
+// 18. EVENTOS DE LOS FILTROS
 // ==========================================
 
 function syncRankingFilters() {
+
     const porTiempo = rankingFilter.value === 'time';
+
     const grupoNivel = $('ranking-level-group');
+
     const nota = $('ranking-filter-note');
-    if (porTiempo) levelFilter.value = 'all';
+
+    if (porTiempo) {
+        levelFilter.value = 'all';
+    }
+
     levelFilter.disabled = porTiempo;
-    if (grupoNivel) grupoNivel.hidden = porTiempo;
-    if (nota) nota.textContent = porTiempo
-        ? 'Solo se consideran partidas completadas del videojuego (Nivel 2), con tiempo mayor a cero.'
-        : 'La puntuación incluye partidas ganadas y perdidas. Puedes filtrar por nivel.';
+
+    if (grupoNivel) {
+        grupoNivel.hidden = porTiempo;
+    }
+
+    if (nota) {
+
+        nota.textContent = porTiempo
+            ? 'Solo se consideran partidas completadas del videojuego (Nivel 2), con tiempo mayor a cero.'
+            : 'La puntuación incluye partidas ganadas y perdidas. Puedes filtrar por nivel.';
+
+    }
+
 }
 
+
 function initializeFilters() {
+
     syncRankingFilters();
 
     const filters = [
@@ -860,8 +1051,7 @@ function initializeFilters() {
     });
 
 
-    // Búsqueda mientras se escribe
-
+    // Búsqueda mientras se escribe.
     searchPlayer.addEventListener('input', () => {
 
         currentPage = 1;
@@ -871,8 +1061,7 @@ function initializeFilters() {
     });
 
 
-    // Restablecer filtros
-
+    // Restablecer filtros.
     resetButton.addEventListener('click', () => {
 
         rankingFilter.value = 'score';
@@ -897,7 +1086,7 @@ function initializeFilters() {
 
 
 // ==========================================
-// 17. PAGINACIÓN
+// 19. PAGINACIÓN
 // ==========================================
 
 function initializePagination() {
@@ -935,7 +1124,7 @@ function initializePagination() {
 
 
 // ==========================================
-// 18. INSTALACIÓN DE LA PWA
+// 20. INSTALACIÓN DE LA PWA
 // ==========================================
 
 let deferredPrompt = null;
@@ -945,7 +1134,7 @@ const installButton = $('btn-install');
 
 window.addEventListener(
     'beforeinstallprompt',
-    (event) => {
+    event => {
 
         event.preventDefault();
 
@@ -1032,7 +1221,7 @@ window.addEventListener('appinstalled', () => {
 
 
 // ==========================================
-// 19. INICIALIZAR LA APLICACIÓN
+// 21. INICIALIZAR LA APLICACIÓN
 // ==========================================
 
 function initializeAppContent() {
@@ -1059,6 +1248,3 @@ if (document.readyState === 'loading') {
     initializeAppContent();
 
 }
-
-
-

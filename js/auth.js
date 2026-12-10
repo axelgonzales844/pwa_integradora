@@ -1,7 +1,7 @@
 
-// ==========================================
-// 01. IMPORTACIONES
-// ==========================================
+ // ==========================================
+ // 01. IMPORTACIONES
+ // ==========================================
 
 import { auth } from "./firebase.js";
 
@@ -61,15 +61,13 @@ let pendingRegistrationPassword = null;
 
 async function savePendingRegistration(name, email) {
 
-    const pending = {
-        name,
-        email,
-        createdAt: new Date().toISOString()
-    };
-
     await guardarConfiguracion(
         PENDING_REGISTRATION_KEY,
-        pending
+        {
+            name,
+            email,
+            createdAt: new Date().toISOString()
+        }
     );
 }
 
@@ -118,14 +116,12 @@ function showMessage(id, message, type = '') {
 
 
 // ==========================================
-// 05. TRADUCIR ERRORES DE FIREBASE
+// 05. ERRORES DE FIREBASE
 // ==========================================
 
 function getErrorMessage(error) {
 
-    const code = error?.code;
-
-    switch (code) {
+    switch (error?.code) {
 
         case 'auth/invalid-email':
             return 'El correo electrónico no es válido.';
@@ -182,9 +178,13 @@ function updateButtons() {
         'button[type="submit"]'
     );
 
+    // El registro puede guardarse sin conexión.
+
     if (registerButton) {
         registerButton.disabled = !authReady || busy;
     }
+
+    // Estas operaciones requieren Internet.
 
     if (loginButton) {
         loginButton.disabled =
@@ -307,7 +307,6 @@ loginForm.addEventListener('submit', async event => {
     if (!checkConnection('login-message')) return;
 
     const email = $('login-email').value.trim();
-
     const password = $('login-password').value;
 
     if (!email || !password) {
@@ -349,27 +348,13 @@ loginForm.addEventListener('submit', async event => {
 
     } catch (error) {
 
-        // MOSTRAR EL ERROR COMPLETO PARA DIAGNÓSTICO
-
         console.error(
             'ERROR COMPLETO DE INICIO DE SESIÓN:',
             error
         );
 
-        console.error(
-            'Tipo de error:',
-            typeof error
-        );
-
-        console.error(
-            'Código:',
-            error?.code
-        );
-
-        console.error(
-            'Mensaje:',
-            error?.message
-        );
+        console.error('Código:', error?.code);
+        console.error('Mensaje:', error?.message);
 
         showMessage(
             'login-message',
@@ -395,13 +380,12 @@ registerForm.addEventListener('submit', async event => {
     if (!authReady || busy) return;
 
     const name = $('register-name').value.trim();
-
     const email = $('register-email').value.trim();
-
     const password = $('register-password').value;
-
     const confirmPassword = $('register-confirm').value;
 
+
+    // Validar nombre.
 
     if (name.length < 2 || name.length > 40) {
 
@@ -415,6 +399,8 @@ registerForm.addEventListener('submit', async event => {
     }
 
 
+    // Validar correo.
+
     if (!email) {
 
         showMessage(
@@ -426,6 +412,8 @@ registerForm.addEventListener('submit', async event => {
         return;
     }
 
+
+    // Validar contraseña.
 
     if (password.length < 6) {
 
@@ -439,6 +427,8 @@ registerForm.addEventListener('submit', async event => {
     }
 
 
+    // Confirmar contraseña.
+
     if (password !== confirmPassword) {
 
         showMessage(
@@ -451,7 +441,7 @@ registerForm.addEventListener('submit', async event => {
     }
 
 
-    // REGISTRO SIN INTERNET
+    // REGISTRO SIN INTERNET.
 
     if (!navigator.onLine) {
 
@@ -493,7 +483,7 @@ registerForm.addEventListener('submit', async event => {
     }
 
 
-    // REGISTRO CON INTERNET
+    // REGISTRO CON INTERNET.
 
     setBusy(true);
 
@@ -517,15 +507,8 @@ registerForm.addEventListener('submit', async event => {
             error
         );
 
-        console.error(
-            'Código:',
-            error?.code
-        );
-
-        console.error(
-            'Mensaje:',
-            error?.message
-        );
+        console.error('Código:', error?.code);
+        console.error('Mensaje:', error?.message);
 
         if (
             !navigator.onLine ||
@@ -638,7 +621,6 @@ async function processPendingRegistration() {
     } else {
 
         $('register-name').value = pending.name;
-
         $('register-email').value = pending.email;
 
         showMessage(
@@ -663,7 +645,6 @@ async function restoreRegistrationOnStartup() {
         if (!pending) return;
 
         $('register-name').value = pending.name;
-
         $('register-email').value = pending.email;
 
         if (navigator.onLine) {
@@ -713,7 +694,6 @@ guestButton.addEventListener('click', async () => {
     try {
 
         if (!auth.currentUser) {
-
             await signInAnonymously(auth);
         }
 
@@ -839,7 +819,6 @@ logoutButton.addEventListener('click', async () => {
         await signOut(auth);
 
         loginForm.reset();
-
         registerForm.reset();
 
         navigateTo('login');
@@ -879,7 +858,6 @@ function updateUserInterface(user) {
     if (!user) {
 
         navLogin.hidden = false;
-
         navLogin.textContent = 'Iniciar sesión';
 
         navProfile.hidden = true;
@@ -887,13 +865,10 @@ function updateUserInterface(user) {
         profileDetails.hidden = true;
 
         profileLogin.hidden = false;
-
         profileLogin.textContent = 'Iniciar sesión';
-
         profileLogin.href = '#login';
 
         profileName.textContent = '';
-
         profileEmail.textContent = '';
 
         showMessage(
@@ -905,28 +880,23 @@ function updateUserInterface(user) {
     }
 
 
-    // USUARIO INVITADO
+    // USUARIO INVITADO.
 
     if (user.isAnonymous) {
 
         navLogin.hidden = false;
-
         navLogin.textContent = 'Iniciar sesión';
 
         navProfile.hidden = false;
-
         navProfile.textContent = 'Invitado';
 
         profileDetails.hidden = false;
 
         profileName.textContent = 'Invitado';
-
         profileEmail.textContent = 'Sin correo registrado';
 
         profileLogin.hidden = false;
-
         profileLogin.textContent = 'Crear cuenta';
-
         profileLogin.href = '#registro';
 
         showMessage(
@@ -938,12 +908,11 @@ function updateUserInterface(user) {
     }
 
 
-    // USUARIO REGISTRADO
+    // USUARIO REGISTRADO.
 
     navLogin.hidden = true;
 
     navProfile.hidden = false;
-
     navProfile.textContent = 'Mi perfil';
 
     profileDetails.hidden = false;
@@ -969,7 +938,6 @@ function checkCurrentView() {
     if (!authReady || busy) return;
 
     const currentView = window.location.hash;
-
     const user = auth.currentUser;
 
     const authViews = [
@@ -988,7 +956,6 @@ function checkCurrentView() {
     }
 
     if (!user && currentView === '#perfil') {
-
         navigateTo('login');
     }
 }
